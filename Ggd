@@ -1,0 +1,40 @@
+# Команда для блокировки игрока
+block_player:
+  command: /block
+  type: RUN_CONSOLE
+  register: true
+  allowed_os:
+    - ALL
+  runcmd:
+    - "$Script$%if%$arg1==$empty"
+    - "$text$&cОшибка: Используйте /block [Ник]"
+    - "$Script$%else%"
+    # Устанавливаем статус блокировки для игрока в базу данных MyCommand
+    - "$Script$%set_playerdata%$arg1%blocked%true"
+    # Сразу кикаем игрока, если он в сети
+    - "$Script$%if%$PlayerData%arg1%blocked%==true"
+    - "/kick $arg1 &cВаш аккаунт был отключён администрацией"
+    - "$text$&aИгрок &f$arg1 &aуспешно заблокирован."
+  permission-node: mycommand.admin.block
+  error-message: "&cУ вас нет прав на использование этой команды!"
+
+# Команда для разблокировки (чтобы можно было вернуть доступ)
+unblock_player:
+  command: /unblock
+  type: RUN_CONSOLE
+  register: true
+  runcmd:
+    - "$Script$%if%$arg1==$empty"
+    - "$text$&cОшибка: Используйте /unblock [Ник]"
+    - "$Script$%else%"
+    - "$Script$%set_playerdata%$arg1%blocked%false"
+    - "$text$&aИгрок &f$arg1 &aразблокирован."
+  permission-node: mycommand.admin.block
+
+# Проверка при входе на сервер
+check_blocked_join:
+  type: LISTEN_PLAYER_JOIN
+  register: true
+  runcmd:
+    - "$Script$%if%$PlayerData%blocked%==true"
+    - "$kick%&cВаш аккаунт был отключён администрацией"
